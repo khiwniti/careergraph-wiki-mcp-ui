@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: CareerGraph Wiki MCP UI API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /wiki/pages:
+    get:
+      summary: List wiki pages
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Page list }
+    post:
+      summary: Create wiki page
+      responses:
+        '201': { description: Created }
+  /wiki/pages/{slug}:
+    get:
+      summary: Read wiki page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Page }
+    put:
+      summary: Update wiki page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Delete wiki page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Deleted }
+  /wiki/search:
+    post:
+      summary: Search wiki
+      responses:
+        '200': { description: Search results }
+  /wiki/graph:
+    get:
+      summary: Get graph generated from real wiki data
+      responses:
+        '200': { description: Graph nodes and edges }
+  /wiki/lint:
+    post:
+      summary: Lint wiki
+      responses:
+        '200': { description: Lint results }
+  /wiki/reindex:
+    post:
+      summary: Rebuild search/vector index
+      responses:
+        '200': { description: Reindex status }
+  /ask:
+    post:
+      summary: Ask anything from wiki evidence
+      responses:
+        '200': { description: Cited answer }
+  /sources/{provider}/sync:
+    post:
+      summary: Start source sync preview
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, vercel, cloudflare]
+      responses:
+        '202': { description: Sync run started }
+  /sync-runs/{id}:
+    get:
+      summary: Get sync run status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Sync run }
+  /proposed-changes/apply:
+    post:
+      summary: Apply approved proposed changes
+      responses:
+        '200': { description: Apply result }
+  /career/skills:
+    post:
+      summary: Analyze verified and weakly evidenced skills
+      responses:
+        '200': { description: Skill analysis }
+  /career/opportunity-match:
+    post:
+      summary: Match opportunity against evidence
+      responses:
+        '200': { description: Opportunity analysis }
+  /career/resume:
+    post:
+      summary: Generate evidence-only resume sections
+      responses:
+        '200': { description: Resume content }

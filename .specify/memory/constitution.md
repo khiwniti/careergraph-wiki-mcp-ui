@@ -1,50 +1,37 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# CareerGraph Wiki MCP UI Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Real State Only
+The product must never present fake dashboards, placeholder career metrics, mock graph nodes, or template-only cards as real functionality. Every visible project, skill, source, graph edge, sync status, and answer must come from live wiki files, indexed source data, or explicitly marked sample/demo state.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Markdown Wiki as Source of Truth
+The canonical knowledge base is an Obsidian-compatible Markdown LLM Wiki with YAML frontmatter, wikilinks, raw source archives, index, schema, and log files. Databases and vector indexes are derived caches that can be rebuilt from the wiki.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Evidence-First Career Claims
+Career statements must be traceable to evidence from GitHub, Vercel, Cloudflare, or user-curated pages. Generated resumes, opportunity matches, skill summaries, and portfolio claims must cite supporting pages or raw sources and must expose confidence.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. MCP-Native Capabilities
+The UI must reflect capabilities exposed through MCP tools/resources/prompts or through thin API wrappers around those same capabilities. If a capability is not exposed by the backend, the UI must not pretend it exists.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Testable, Incremental Delivery
+Each user story must be independently testable and deliver real user value. Contract tests, integration tests, and end-to-end checks must cover wiki CRUD, graph generation, sync flows, and ask-anything responses before broad polish.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Security and Privacy Constraints
+- Never store API tokens, secret environment variable values, private keys, or credential material in wiki pages, raw source files, logs, vector indexes, or browser state.
+- Ingest environment variable names only when useful; never ingest values.
+- Provide source visibility labels: public, private, sensitive, and ignored.
+- Redact secrets from logs, UI errors, and agent traces.
+- Require explicit user approval before publishing, deleting, or syncing destructive changes to external platforms.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Product Quality Gates
+- No UI screen ships with hardcoded domain data unless it is isolated in fixtures and labeled as test/demo data.
+- Graph nodes and edges must be generated from actual wikilinks/frontmatter, not static mock arrays.
+- Ask-anything answers must cite wiki pages or raw sources and disclose when evidence is missing.
+- Every write action must update the wiki log and keep index/graph/search state consistent.
+- Empty states must guide setup without inventing data.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+This constitution supersedes conflicting implementation preferences. Any deviation must be documented in the feature plan under Complexity Tracking with a simpler alternative and reason for rejection.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-18
