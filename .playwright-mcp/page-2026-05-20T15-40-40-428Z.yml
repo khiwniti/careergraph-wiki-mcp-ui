@@ -1,0 +1,10 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Wiki Management" [level=1] [ref=e4]
+      - paragraph [ref=e5]: Create and manage your wiki pages
+      - generic [ref=e8]:
+        - paragraph [ref=e9]: No wiki pages yet
+        - paragraph [ref=e10]: Create your first wiki page to get started
+        - button "Create Page" [ref=e11]
+  - alert [ref=e12]
