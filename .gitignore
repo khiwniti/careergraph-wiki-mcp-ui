@@ -1,27 +1,50 @@
 # Dependencies
 node_modules/
-.venv/
-venv/
-__pycache__/
-.pytest_cache/
-.next/
+.pnpm/
+
+# Build outputs
 dist/
 build/
+.next/
+*.pyc
+__pycache__/
+*.egg-info/
 
-# Runtime data
+# Environment
 .env
-.env.*
-!.env.example
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Local wiki/vector/database state
-.wiki/
-.data/
-.qdrant/
-chroma/
-*.sqlite
-*.sqlite3
+# Testing
+coverage/
+.pytest_cache/
+.ruff_cache/
 
-# Agent/private artifacts
-.agents/local/
-.agents/cache/
+# Wiki data (local development)
+wiki/raw/
+wiki/.qdrant/
+wiki/.lancedb/
+wiki/.sqlite/
+
+# Secrets - NEVER commit these
+*.key
+*.pem
+*.crt
+secrets/
+.vercel

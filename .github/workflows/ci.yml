@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          pnpm install
+          pip install -r apps/api/requirements.txt
+      - name: Lint TypeScript
+        run: pnpm lint
+      - name: Lint Python
+        run: |
+          pip install ruff
+          ruff check apps/api
+      - name: Type check
+        run: pnpm typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          pnpm install
+          pip install -r apps/api/requirements.txt
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+      - name: Test TypeScript
+        run: pnpm test
+      - name: Test Python
+        run: |
+          pip install pytest pytest-asyncio
+          pytest apps/api/tests
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          pnpm install
+          pip install -r apps/api/requirements.txt
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+      - name: Build
+        run: pnpm build
+      - name: Run E2E tests
+        run: |
+          pnpm exec playwright test

@@ -4,7 +4,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LoadingState, ErrorState, EmptyState } from '../components/ui';
+import { LoadingState, ErrorState, EmptyState } from '../../components/ui';
 
 interface CareerFeature {
   id: string;

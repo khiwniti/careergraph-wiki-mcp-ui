@@ -21,6 +21,12 @@ const navigation = [
     icon: 'G',
   },
   {
+    href: '/repos',
+    title: 'Repositories',
+    description: 'View synced GitHub repositories',
+    icon: 'R',
+  },
+  {
     href: '/sources',
     title: 'Source Sync',
     description: 'Connect your data sources',

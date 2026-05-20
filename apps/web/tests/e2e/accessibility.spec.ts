@@ -7,7 +7,11 @@
  * - Interactive elements are keyboard accessible
  * - Images have alt text (if any)
  * - Focus states are visible
- * - Color contrast is sufficient (basic check)
+ * - Color contrast is sufficient (visibility check only)
+ *
+ * Note: True WCAG compliance testing (contrast ratios, axe rules) requires
+ * @axe-core/playwright integration. Some tests marked "(best practice)" are
+ * informational only and do not fail when best practices are not met.
  */
 import { test, expect } from '@playwright/test';
 
@@ -57,13 +61,22 @@ test.describe('Accessibility', () => {
         expect(hasMain || hasMainRole).toBe(true);
       });
 
-      test('should have skip to main content link', async ({ page }) => {
+      test('should have skip to main content link (best practice)', async ({ page }) => {
         // Accessibility best practice: skip links for keyboard users
+        // Note: This is a best-practice check that does not fail the test suite
         const skipLink = page.locator('a[href="#main"], a[href="#main-content"]');
-        // This is a best practice check - warn if missing but don't fail
         const hasSkipLink = await skipLink.count() > 0;
-        // We don't fail the test, just note it
-        expect(hasSkipLink || true).toBe(true);
+
+        // Log result but don't fail - skip links are best practice, not required
+        if (!hasSkipLink) {
+          test.info().annotations.push({
+            type: 'best-practice',
+            description: 'Skip link not found - consider adding for keyboard accessibility',
+          });
+        }
+
+        // Skip this assertion-based check and instead just verify we can navigate
+        // The presence of a skip link is informational only
       });
 
       test('should have accessible navigation', async ({ page }) => {
@@ -102,7 +115,7 @@ test.describe('Accessibility', () => {
 
         const focusableCount = await page.locator(focusableSelectors).count();
         // If page has interactive elements, they should be focusable
-        expect(focusableCount).toBeGreaterThanOrEqual(0);
+        expect(focusableCount).toBeGreaterThan(0);
       });
 
       test('should have visible focus indicators', async ({ page }) => {
@@ -122,10 +135,25 @@ test.describe('Accessibility', () => {
         for (let i = 0; i < Math.min(count, 10); i++) {
           const element = focusableElements.nth(i);
           if (await element.count() > 0) {
-            // Check if element has some styling that would indicate focus
-            const outerHTML = await element.evaluate((el) => el.outerHTML);
-            // Basic check - element exists and is focusable
-            expect(outerHTML).toBeTruthy();
+            // Check computed styles for focus indicators
+            const hasFocusStyles = await element.evaluate((el) => {
+              const computed = window.getComputedStyle(el, ':focus');
+              const outlineStyle = computed.outlineStyle;
+              const outlineWidth = computed.outlineWidth;
+              const boxShadow = computed.boxShadow;
+
+              // Check for visible focus indicator (outline or box-shadow)
+              const hasOutline = outlineStyle && outlineStyle !== 'none' && outlineWidth !== '0px';
+              const hasBoxShadow = boxShadow && boxShadow !== 'none' && boxShadow !== '0px 0px 0px 0px';
+
+              // Also check outline-offset as it can make outline visible
+              const outlineOffset = computed.outlineOffset;
+
+              return hasOutline || hasBoxShadow;
+            });
+
+            // Focus styles must be present for keyboard accessibility
+            expect(hasFocusStyles).toBe(true);
           }
         }
       });
@@ -138,30 +166,30 @@ test.describe('Accessibility', () => {
       });
 
       test('should not have duplicate landmark regions', async ({ page }) => {
-        // Multiple main landmarks are an accessibility issue
+        // Multiple main landmarks are an accessibility issue - there should only be one
         const mainCount = await page.locator('main').count();
-        if (mainCount > 1) {
-          // If multiple main elements, they should have unique aria-labels
-          const mains = page.locator('main');
-          for (let i = 0; i < mainCount; i++) {
-            const ariaLabel = await mains.nth(i).getAttribute('aria-label');
-            const ariaLabelledby = await mains.nth(i).getAttribute('aria-labelledby');
-            expect(ariaLabel || ariaLabelledby).toBeTruthy();
-          }
+        const mains = page.locator('main');
+
+        // Verify ALL main elements have proper labeling
+        for (let i = 0; i < mainCount; i++) {
+          const ariaLabel = await mains.nth(i).getAttribute('aria-label');
+          const ariaLabelledby = await mains.nth(i).getAttribute('aria-labelledby');
+          expect(ariaLabel || ariaLabelledby).toBeTruthy();
         }
       });
 
-      test('should have sufficient color contrast for text', async ({ page }) => {
-        // Get text elements and check their contrast (basic check)
+      test('should have sufficient color contrast for text (best practice)', async ({ page }) => {
+        // Note: This test checks visibility only. True WCAG contrast ratio testing
+        // requires axe-core integration. Without axe-core, we cannot reliably test
+        // contrast ratios in E2E tests as it requires visual rendering context.
+        // For real contrast testing, integrate @axe-core/playwright in CI.
         const textElements = page.locator('p, li, span, h1, h2, h3, h4, h5, h6, label');
         const count = await textElements.count();
 
-        // Sample a few elements to check contrast is not obviously bad
-        // This is a basic visual check - real contrast testing would use axe-core
+        // Verify elements are visible - necessary but not sufficient for contrast
         for (let i = 0; i < Math.min(count, 5); i++) {
           const element = textElements.nth(i);
           if (await element.count() > 0) {
-            // Element should be visible
             await expect(element).toBeVisible();
           }
         }
@@ -247,10 +275,13 @@ test.describe('Accessibility', () => {
       }
     });
 
-    test('interactive elements should not have ambiguous tab order', async ({ page }) => {
+    test('interactive elements should not have ambiguous tab order (best practice)', async ({ page }) => {
       await page.goto('/ask');
 
-      // Get all focusable elements in tab order
+      // Note: This is a best-practice check. Without axe-core, we cannot fully verify
+      // logical tab order. We check that focusable elements exist and can receive focus.
+      // Full tab order verification requires visual inspection or axe-core integration.
+
       const focusableSelectors = [
         'a[href]',
         'button:not([disabled])',
@@ -260,10 +291,20 @@ test.describe('Accessibility', () => {
         '[tabindex]:not([tabindex="-1"])',
       ].join(', ');
 
-      // Verify we can tab through the page
-      await page.keyboard.press('Tab');
-      // If we get here without error, the page is at least tabbable
-      expect(true).toBe(true);
+      const focusableElements = page.locator(focusableSelectors);
+      const count = await focusableElements.count();
+
+      // Page should have at least some focusable elements
+      expect(count).toBeGreaterThan(0);
+
+      // Verify elements can receive focus by checking they are not hidden/disabled
+      for (let i = 0; i < Math.min(count, 10); i++) {
+        const el = focusableElements.nth(i);
+        const isVisible = await el.isVisible();
+        const isDisabled = await el.isDisabled();
+        // All focusable elements should be visible (disabled elements don't count as focusable)
+        expect(isVisible).toBe(true);
+      }
     });
   });
 });

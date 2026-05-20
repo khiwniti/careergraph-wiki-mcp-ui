@@ -1,0 +1,207 @@
+"""
+LangGraph Ask Workflow
+
+Implements the RAG workflow using LangGraph:
+1. Parse query
+2. Retrieve relevant chunks
+3. Generate answer with citations
+4. Validate citations
+5. Return answer or disclose missing evidence
+"""
+from typing import TypedDict, Optional, Annotated
+from langgraph.graph import StateGraph, END
+from app.agents.retrieval import chunk_markdown, extract_citations, rank_chunks
+from app.agents.hybrid_retrieval import HybridRetrieval
+import os
+
+
+class AskState(TypedDict):
+    """State for ask workflow"""
+    query: str
+    wiki_root: str
+    chunks: list[dict]
+    citations: list[dict]
+    answer: str
+    confidence: float
+    missing_evidence: Optional[list[str]]
+    conflicting_evidence: Optional[list[str]]
+
+
+def parse_query(state: AskState) -> AskState:
+    """Parse and validate the query."""
+    query = state.get('query', '').strip()
+    
+    if not query:
+        state['missing_evidence'] = ['Empty query']
+        state['confidence'] = 0.0
+        state['answer'] = 'Please provide a question.'
+        return state
+    
+    return state
+
+
+def retrieve_evidence(state: AskState) -> AskState:
+    """Retrieve relevant evidence from wiki."""
+    query = state['query']
+    wiki_root = state.get('wiki_root', './wiki')
+    
+    try:
+        retriever = HybridRetrieval(wiki_root)
+        results = retriever.retrieve(query, limit=5)
+        
+        # Convert to chunks
+        chunks = []
+        for result in results:
+            chunk = {
+                'content': result.get('content_preview', ''),
+                'path': result.get('slug', ''),
+                'metadata': result.get('metadata', {}),
+                'score': result.get('score', 0)
+            }
+            chunks.append(chunk)
+        
+        state['chunks'] = chunks
+    except Exception as e:
+        state['chunks'] = []
+    
+    return state
+
+
+def evaluate_evidence(state: AskState) -> AskState:
+    """Evaluate if evidence is sufficient."""
+    chunks = state.get('chunks', [])
+    
+    if not chunks:
+        state['missing_evidence'] = ['No relevant wiki pages found']
+        state['confidence'] = 0.1
+        state['answer'] = "I couldn't find any relevant information in the wiki to answer this question."
+        return state
+    
+    # Check if top results have decent scores
+    top_score = chunks[0].get('score', 0) if chunks else 0
+    
+    if top_score < 0.2:
+        state['missing_evidence'] = ['Low relevance matches']
+        state['confidence'] = 0.2
+        state['answer'] = "I found some potentially relevant pages, but they may not directly answer your question."
+        return state
+    
+    return state
+
+
+def generate_answer(state: AskState) -> AskState:
+    """Generate answer with citations."""
+    chunks = state.get('chunks', [])
+    query = state.get('query', '')
+    
+    if not chunks:
+        return state
+    
+    # Extract citations from top chunks
+    citations = []
+    for chunk in chunks[:3]:  # Top 3
+        citation = extract_citations(chunk, query)
+        if citation:
+            citations.append(citation)
+    
+    state['citations'] = citations
+    
+    # Generate answer summary
+    if citations:
+        # Simple template-based answer
+        sources = ', '.join([c['title'] for c in citations])
+        state['answer'] = f"Based on {sources}: The wiki contains relevant information. [Full implementation will use LLM]"
+        state['confidence'] = sum(c['confidence'] for c in citations) / len(citations)
+    else:
+        state['missing_evidence'] = ['Could not extract citations']
+        state['confidence'] = 0.3
+    
+    return state
+
+
+def validate_citations(state: AskState) -> AskState:
+    """Validate that citations support the answer."""
+    citations = state.get('citations', [])
+    
+    if not citations:
+        if not state.get('missing_evidence'):
+            state['missing_evidence'] = ['No citations generated']
+    
+    # Check for conflicting evidence
+    if len(citations) >= 2:
+        # Simple conflict detection - would need LLM for real detection
+        pass  # For now, assume no conflicts
+    
+    return state
+
+
+def format_response(state: AskState) -> dict:
+    """Format final response."""
+    response = {
+        'answer': state.get('answer', ''),
+        'citations': state.get('citations', []),
+        'confidence': state.get('confidence', 0.0),
+    }
+    
+    if state.get('missing_evidence'):
+        response['missingEvidence'] = state['missing_evidence']
+    
+    if state.get('conflicting_evidence'):
+        response['conflictingEvidence'] = state['conflicting_evidence']
+    
+    return response
+
+
+def create_ask_graph():
+    """Create the ask workflow graph."""
+    workflow = StateGraph(AskState)
+    
+    # Add nodes
+    workflow.add_node('parse', parse_query)
+    workflow.add_node('retrieve', retrieve_evidence)
+    workflow.add_node('evaluate', evaluate_evidence)
+    workflow.add_node('generate', generate_answer)
+    workflow.add_node('validate', validate_citations)
+    
+    # Set edges
+    workflow.add_edge('parse', 'retrieve')
+    workflow.add_edge('retrieve', 'evaluate')
+    workflow.add_edge('evaluate', 'generate')
+    workflow.add_edge('generate', 'validate')
+    workflow.add_edge('validate', END)
+    
+    workflow.set_entry_point('parse')
+    
+    return workflow.compile()
+
+
+def ask_question(query: str, wiki_root: Optional[str] = None) -> dict:
+    """
+    Ask a question and get an answer with citations.
+    
+    Args:
+        query: User question
+        wiki_root: Path to wiki directory
+    
+    Returns:
+        Answer with citations and confidence
+    """
+    if wiki_root is None:
+        wiki_root = os.getenv('WIKI_ROOT', './wiki')
+    
+    graph = create_ask_graph()
+    
+    initial_state = {
+        'query': query,
+        'wiki_root': wiki_root,
+        'chunks': [],
+        'citations': [],
+        'answer': '',
+        'confidence': 0.0,
+        'missing_evidence': None,
+        'conflicting_evidence': None,
+    }
+    
+    result = graph.invoke(initial_state)
+    
+    return format_response(result)

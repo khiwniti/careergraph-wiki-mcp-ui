@@ -7,19 +7,34 @@
  * - Click node to open wiki page
  * - Performance optimized for 500+ nodes
  */
+// Force dynamic rendering - Sigma.js requires WebGL which is not available at build time
 'use client';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
+
 import { useState, useEffect } from 'react';
-import { getGraph } from '../lib/api/client';
-import { GraphCanvas } from '../components/graph/graph-canvas';
-import { GraphFilters } from '../components/graph/graph-filters';
-import { NodeDetailPanel } from '../components/graph/node-detail-panel';
-import { LoadingState, ErrorState, EmptyState } from '../components/ui';
+import { getGraph } from '../../lib/api/client';
+import { GraphFilters } from '../../components/graph/graph-filters';
+import { NodeDetailPanel } from '../../components/graph/node-detail-panel';
+import { LoadingState, ErrorState, EmptyState } from '../../components/ui';
+
+// Dynamic import with ssr: false to avoid WebGL issues during build
+import nextDynamic from 'next/dynamic';
+
+const GraphCanvas = nextDynamic(() => import('../../components/graph/graph-canvas').then(mod => mod.GraphCanvas), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full">
+      <div className="text-muted-foreground">Loading graph visualization...</div>
+    </div>
+  ),
+});
 
 export default function GraphPage() {
-  const [graphData, setGraphData] = useState({ nodes: [], edges: [] });
+  const [graphData, setGraphData] = useState<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] });
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedNode, setSelectedNode] = useState(null);
+  const [selectedNode, setSelectedNode] = useState<any>(null);
   const [filters, setFilters] = useState({
     types: [],
     tags: [],

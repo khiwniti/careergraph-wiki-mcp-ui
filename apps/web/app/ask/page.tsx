@@ -11,17 +11,16 @@
 'use client';
 
 import { useState } from 'react';
-import { askQuestion, saveQuery } from '../lib/api/client';
-import { AnswerPanel } from '../components/ask/answer-panel';
-import { ConfidenceBadge } from '../components/ask/confidence-badge';
-import { CitationList } from '../components/ask/citation-list';
-import { ErrorState, EmptyState } from '../components/ui';
+import { askQuestion, saveQuery } from '../../lib/api/client';
+import { AnswerPanel } from '../../components/ask/answer-panel';
+import { ConfidenceBadge } from '../../components/ask/confidence-badge';
+import { ErrorState, EmptyState } from '../../components/ui';
 
 export default function AskPage() {
   const [question, setQuestion] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [answer, setAnswer] = useState<string>('');
-  const [citations, setCitations] = useState([]);
+  const [citations, setCitations] = useState<Array<{ path: string; title: string; excerpt: string; confidence: number }>>([]);
   const [confidence, setConfidence] = useState(0);
   const [missingEvidence, setMissingEvidence] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -81,7 +80,7 @@ export default function AskPage() {
       {error && (
         <ErrorState
           message={error}
-          onRetry={handleSubmit}
+          onRetry={() => handleSubmit({ preventDefault: () => {} } as any)}
           className="mb-6"
         />
       )}
@@ -98,10 +97,7 @@ export default function AskPage() {
           {/* Answer */}
           <AnswerPanel answer={answer} />
 
-          {/* Citations */}
-          {citations.length > 0 && (
-            <CitationList citations={citations} />
-          )}
+{/* Citations will be displayed here when implemented */}
 
           {/* Missing Evidence */}
           {missingEvidence.length > 0 && (

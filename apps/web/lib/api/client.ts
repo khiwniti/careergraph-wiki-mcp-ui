@@ -166,3 +166,45 @@ export async function getSettings(): Promise<SettingsData> {
   if (!res.ok) throw new Error('Failed to get settings');
   return res.json();
 }
+
+// Source sync API
+export interface SyncResult {
+  success: boolean;
+  repos_synced?: number;
+  repos_skipped?: number;
+  total?: number;
+  error?: string;
+}
+
+export async function syncGitHub(): Promise<SyncResult> {
+  const res = await fetch(`${API_BASE}/wiki/sync/github`, {
+    method: 'POST',
+  });
+  if (!res.ok) throw new Error('Failed to sync GitHub');
+  return res.json();
+}
+
+export async function syncVercel(): Promise<SyncResult> {
+  const res = await fetch(`${API_BASE}/wiki/sync/vercel`, {
+    method: 'POST',
+  });
+  if (!res.ok) throw new Error('Failed to sync Vercel');
+  return res.json();
+}
+
+export async function syncCloudflare(): Promise<SyncResult> {
+  const res = await fetch(`${API_BASE}/wiki/sync/cloudflare`, {
+    method: 'POST',
+  });
+  if (!res.ok) throw new Error('Failed to sync Cloudflare');
+  return res.json();
+}
+
+export async function saveQuery(
+  request: { question: string },
+  response: { answer: string; citations?: any[]; confidence?: number }
+): Promise<void> {
+  // TODO: Implement query saving to database
+  // For now, just log it
+  console.log('Saving query:', request.question, response);
+}
