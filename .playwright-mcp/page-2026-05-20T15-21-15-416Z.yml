@@ -1,0 +1,10 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e31]
+  - generic [ref=e32]:
+    - heading "Ask Anything" [level=1] [ref=e33]
+    - generic [ref=e35]:
+      - textbox "Ask a question about the wiki..." [ref=e36]
+      - button "Ask" [disabled] [ref=e37]
+    - generic [ref=e39]:
+      - paragraph [ref=e40]: Ask a question to get started
+      - paragraph [ref=e41]: Answers are based on verified wiki evidence with citations

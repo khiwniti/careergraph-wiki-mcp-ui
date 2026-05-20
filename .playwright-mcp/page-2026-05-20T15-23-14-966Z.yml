@@ -1,0 +1,17 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Knowledge Graph" [level=1] [ref=e4]
+      - generic [ref=e5]:
+        - combobox [ref=e6]:
+          - option "All Types" [selected]
+          - option "Projects"
+          - option "Skills"
+          - option "Career"
+          - option "Entities"
+        - button "Reset Filters" [ref=e7]
+    - generic [ref=e12]:
+      - paragraph [ref=e13]: Error
+      - paragraph [ref=e14]: Failed to load graph. Please try again.
+      - button "Try Again" [ref=e15]
+  - alert [ref=e18]

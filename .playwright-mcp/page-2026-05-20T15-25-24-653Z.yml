@@ -1,0 +1,8 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - heading "Settings" [level=1] [ref=e3]
+    - generic [ref=e5]:
+      - paragraph [ref=e6]: Error
+      - paragraph [ref=e7]: Failed to load settings. Please try again.
+      - button "Try Again" [ref=e8]
+  - alert [ref=e9]
